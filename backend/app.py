@@ -223,7 +223,15 @@ def analyze():
             results = pcp.get_compounds(compound, 'name')
             if not results:
                 return jsonify({'error': f'"{compound}" not found in PubChem.'}), 404
-            smiles = results[0].isomeric_smiles or results[0].smiles or ''
+            smiles = getattr(results[0], 'isomeric_smiles', None) or getattr(results[0], 'canonical_smiles', None) or ''
+            # Fallback: if pubchempy didn't return SMILES, use PubChem REST API directly
+            if not smiles:
+                import urllib.request, json as _json
+                api_url = f'https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/{compound}/property/IsomericSMILES,CanonicalSMILES/JSON'
+                with urllib.request.urlopen(api_url, timeout=10) as resp:
+                    api_data = _json.loads(resp.read())
+                props = api_data.get('PropertyTable', {}).get('Properties', [{}])[0]
+                smiles = props.get('IsomericSMILES') or props.get('CanonicalSMILES') or props.get('SMILES', '')
         except Exception as e:
             return jsonify({'error': f'PubChem lookup failed: {str(e)}'}), 500
     else:
