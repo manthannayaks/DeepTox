@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DeepTox — Hybrid AI Toxicity Prediction System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=IBM+Plex+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://unpkg.com/@rdkit/rdkit/Code/MinimalLib/dist/RDKit_minimal.js"></script>
+</head>
+<body>
+
+<!-- ═══ STATUS BAR ═══ -->
+<div class="status-bar offline" id="statusBar">
+  <div class="status-dot"></div>
+  <span id="statusText">DEMO MODE</span>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="logo-dot"></div>
+    DEEP<span>TOX</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active"  onclick="showPage('home')">Home</button>
+    <button class="nav-link"         onclick="showPage('how')">How It Works</button>
+    <button class="nav-link"         onclick="showPage('tech')">Technology</button>
+    <button class="nav-link"         onclick="showPage('about')">About</button>
+    <button class="nav-link"         onclick="showPage('ack')">Acknowledgements</button>
+  </div>
+  <div class="nav-right">
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">
+      <span class="theme-icon icon-moon">🌙</span>
+      <span class="theme-icon icon-sun">☀️</span>
+    </div>
+    <button class="nav-cta" onclick="showPage('analyze')">▶ Analyze</button>
+  </div>
+</nav>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="grid-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">⬡ Hybrid AI · Clinical + ML</div>
+      <div class="hero-title"><em>DEEP</em>TOX</div>
+      <div class="hero-subtitle">Hybrid AI Toxicity Prediction System</div>
+      <p class="hero-desc">A two-layer safety architecture that bridges verified FDA clinical records with machine-learning predictions from NIH Tox21 data — giving you answers no single model can.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showPage('analyze')">▶ Analyze a Compound</button>
+        <button class="btn-secondary" onclick="showPage('how')">How It Works →</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-num">2<span>+</span></div><div class="stat-label">Safety Layers</div></div>
+        <div class="stat-item"><div class="stat-num">12<span>K+</span></div><div class="stat-label">Tox21 Compounds</div></div>
+        <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">Assay Targets</div></div>
+        <div class="stat-item"><div class="stat-num">FDA</div><div class="stat-label">Verified Records</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="molecule-wrap">
+        <div class="hex-ring"></div><div class="hex-ring"></div>
+        <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00ff88" stop-opacity=".7"/><stop offset="100%" stop-color="#00ff88" stop-opacity="0"/></radialGradient>
+            <filter id="blur1"><feGaussianBlur stdDeviation="3"/></filter>
+          </defs>
+          <circle cx="210" cy="210" r="60" fill="url(#glow1)" filter="url(#blur1)" opacity=".4"/>
+          <g stroke="#1a3050" stroke-width="1" fill="none">
+            <polygon points="210,150 255,177 255,232 210,260 165,232 165,177"/>
+            <polygon points="210,90 285,132 285,217 210,260 135,217 135,132"/>
+          </g>
+          <g stroke="#00d4ff" stroke-width="1.5" opacity=".6">
+            <line x1="210" y1="150" x2="210" y2="90"/><line x1="255" y1="177" x2="300" y2="152"/>
+            <line x1="255" y1="232" x2="300" y2="257"/><line x1="210" y1="260" x2="210" y2="318"/>
+            <line x1="165" y1="232" x2="120" y2="257"/><line x1="165" y1="177" x2="120" y2="152"/>
+          </g>
+          <g fill="#0c1526" stroke="#00d4ff" stroke-width="1.5">
+            <circle cx="210" cy="82" r="10"/><circle cx="308" cy="143" r="10"/>
+            <circle cx="308" cy="265" r="10"/><circle cx="210" cy="326" r="10"/>
+            <circle cx="112" cy="265" r="10"/><circle cx="112" cy="143" r="10"/>
+          </g>
+          <g font-family="IBM Plex Mono" font-size="9" fill="#00d4ff" text-anchor="middle" dominant-baseline="middle">
+            <text x="210" y="82">C</text><text x="308" y="143">N</text><text x="308" y="265">O</text>
+            <text x="210" y="326">C</text><text x="112" y="265">H</text><text x="112" y="143">N</text>
+          </g>
+          <g fill="#0c1526" stroke="#00ff88" stroke-width="1.5">
+            <circle cx="210" cy="150" r="8"/><circle cx="255" cy="177" r="8"/>
+            <circle cx="255" cy="232" r="8"/><circle cx="210" cy="260" r="8"/>
+            <circle cx="165" cy="232" r="8"/><circle cx="165" cy="177" r="8"/>
+          </g>
+          <circle cx="210" cy="210" r="18" fill="#040810" stroke="#00ff88" stroke-width="2"/>
+          <circle cx="210" cy="210" r="14" fill="rgba(0,255,136,.1)"/>
+          <text x="210" y="210" font-family="IBM Plex Mono" font-size="10" fill="#00ff88" text-anchor="middle" dominant-baseline="middle" font-weight="bold">C</text>
+          <circle r="4" fill="#00d4ff" opacity=".9"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#orbit1"/></animateMotion></circle>
+          <path id="orbit1" d="M 210,140 A 70,70 0 1,1 209.9,140" fill="none"/>
+          <circle r="3" fill="#00ff88" opacity=".8"><animateMotion dur="6s" repeatCount="indefinite" begin="2s"><mpath href="#orbit2"/></animateMotion></circle>
+          <path id="orbit2" d="M 210,100 A 110,110 0 1,0 209.9,100" fill="none"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section class="section">
+    <span class="section-tag">Core Capabilities</span>
+    <h2 class="section-title">Two Layers.<br/>Zero Blind Spots.</h2>
+    <p class="section-desc">DeepTox's dual-source architecture eliminates the flaws of relying on any single data source.</p>
+    <div class="features-grid">
+      <div class="feat-card"><div class="feat-icon">🏥</div><div class="feat-title">Clinical Intelligence</div><div class="feat-desc">Searches real FDA drug labels from the UniTox dataset — if physicians have already documented organ damage, you'll know immediately with full clinical reasoning.</div><div class="feat-tag">In-Vivo · Human Data</div></div>
+      <div class="feat-card"><div class="feat-icon">🧠</div><div class="feat-title">AI Prediction Engine</div><div class="feat-desc">A Random Forest classifier trained on Tox21 compounds evaluates cellular toxicity across 12 biological assay targets — including nuclear receptors and stress responses.</div><div class="feat-tag">ML · Tox21 · NIH</div></div>
+      <div class="feat-card"><div class="feat-icon">🔬</div><div class="feat-title">Cheminformatics Layer</div><div class="feat-desc">RDKit converts SMILES codes into 2048-bit Morgan molecular fingerprints — the mathematical barcode the AI model reads to understand chemical structure.</div><div class="feat-tag">RDKit · Fingerprints</div></div>
+      <div class="feat-card"><div class="feat-icon">🔍</div><div class="feat-title">Smart Drug Lookup</div><div class="feat-desc">Type a common drug name. PubChemPy silently queries PubChem to retrieve the canonical SMILES structure automatically — no chemistry knowledge required.</div><div class="feat-tag">PubChem · API</div></div>
+      <div class="feat-card"><div class="feat-icon">📊</div><div class="feat-title">Side-by-Side Results</div><div class="feat-desc">Clinical records with doctor reasoning and ML risk predictions are shown together — see both what physicians have verified and what the AI predicts simultaneously.</div><div class="feat-tag">Dashboard · Visual</div></div>
+      <div class="feat-card"><div class="feat-icon">⚡</div><div class="feat-title">Flask REST API</div><div class="feat-desc">The Python backend exposes a clean Flask REST endpoint. This frontend calls it directly — start the server and get live predictions instantly.</div><div class="feat-tag">Flask · REST API</div></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section class="arch-section">
+    <span class="section-tag">Architecture</span>
+    <h2 class="section-title">The Hybrid Safety Stack</h2>
+    <p class="section-desc">Two independent systems that cover each other's blind spots.</p>
+    <div class="arch-grid">
+      <div class="arch-layer">
+        <div class="arch-layer-head"><span class="layer-badge clinical">Layer 1</span><span class="layer-title">The Clinical Doctor</span></div>
+        <div class="arch-layer-body">
+          <div class="arch-item"><div class="arch-dot green"></div><div class="arch-text"><strong>Data Source:</strong> UniTox.csv — FDA drug labels with physician-documented organ toxicity (Heart, Liver, Kidney, Lungs, Fertility).</div></div>
+          <div class="arch-item"><div class="arch-dot green"></div><div class="arch-text"><strong>Method:</strong> Pandas DataFrame lookup matching the drug name against verified clinical records — returns rating + doctor reasoning.</div></div>
+          <div class="arch-item"><div class="arch-dot green"></div><div class="arch-text"><strong>Strength:</strong> 100% authoritative for known drugs. Real human outcomes, not simulated results.</div></div>
+          <div class="arch-item"><div class="arch-dot green"></div><div class="arch-text"><strong>Weakness:</strong> Cannot assess novel compounds — only works for drugs already present in the database.</div></div>
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-layer-head"><span class="layer-badge ai">Layer 2</span><span class="layer-title">The AI Chemist</span></div>
+        <div class="arch-layer-body">
+          <div class="arch-item"><div class="arch-dot cyan"></div><div class="arch-text"><strong>Data Source:</strong> Tox21 dataset — compounds tested against 12 nuclear receptor and stress-response assays in vitro.</div></div>
+          <div class="arch-item"><div class="arch-dot cyan"></div><div class="arch-text"><strong>Method:</strong> RDKit generates 2048-bit Morgan fingerprints. A Random Forest model returns probability scores per assay target.</div></div>
+          <div class="arch-item"><div class="arch-dot cyan"></div><div class="arch-text"><strong>Strength:</strong> Can evaluate any chemical structure — including brand-new compounds with no clinical history.</div></div>
+          <div class="arch-item"><div class="arch-dot cyan"></div><div class="arch-text"><strong>Weakness:</strong> Probabilistic, not certain. In-vitro results don't always translate to in-vivo human responses.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div><div class="footer-logo">DEEPTOX</div><p class="footer-tagline">A hybrid AI toxicity prediction system bridging FDA clinical records and NIH machine learning data.</p></div>
+      <div><div class="footer-col-title">Navigate</div><span class="footer-link" onclick="showPage('home')">Home</span><span class="footer-link" onclick="showPage('analyze')">Analyze</span><span class="footer-link" onclick="showPage('how')">How It Works</span></div>
+      <div><div class="footer-col-title">Project</div><span class="footer-link" onclick="showPage('tech')">Technology</span><span class="footer-link" onclick="showPage('about')">About</span><span class="footer-link" onclick="showPage('ack')">Acknowledgements</span></div>
+      <div><div class="footer-col-title">Datasets</div><span class="footer-link">UniTox (FDA)</span><span class="footer-link">Tox21 (NIH)</span><span class="footer-link">PubChem</span></div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 DeepTox · Research Prototype · Not for clinical use</div>
+      <div class="footer-badges"><span class="footer-badge">FLASK API</span><span class="footer-badge">TOX21</span><span class="footer-badge">UNITOX</span></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════ HOW IT WORKS ═══════════ -->
+<div id="page-how" class="page">
+  <div class="pipeline-hero">
+    <span class="section-tag">System Flow</span>
+    <h1 class="section-title">How DeepTox Works</h1>
+    <p class="section-desc">A step-by-step walkthrough — from the moment you type a drug name to the final toxicity dashboard.</p>
+  </div>
+  <div class="pipeline-steps">
+    <div class="step-row">
+      <div class="step-num">01</div>
+      <div class="step-info"><div class="step-title">User Input</div><div class="step-desc">The user provides a common drug name (e.g. "Aspirin") or a raw SMILES code. Both are accepted. A toggle on the frontend tells the backend which format to expect.</div></div>
+      <div class="step-code"><span class="cm"># Two accepted formats</span><br/>name&nbsp;&nbsp;= <span class="str">"Aspirin"</span><br/><span class="cm"># OR</span><br/>smiles = <span class="str">"CC(=O)Oc1ccccc1C(=O)O"</span></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">02</div>
+      <div class="step-info"><div class="step-title">SMILES Resolution via PubChem</div><div class="step-desc">If a name is typed, PubChemPy calls the PubChem REST API to retrieve the canonical isomeric SMILES. If SMILES was directly provided, this step is skipped entirely.</div></div>
+      <div class="step-code"><span class="kw">import</span> pubchempy <span class="kw">as</span> pcp<br/>results = pcp.<span class="fn">get_compounds</span>(name, <span class="str">'name'</span>)<br/>smiles = results[<span class="num">0</span>].isomeric_smiles</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">03</div>
+      <div class="step-info"><div class="step-title">Clinical Database Scan (UniTox)</div><div class="step-desc">Pandas searches UniTox.csv for the drug name. If found, it returns physician-verified toxicity ratings and clinical reasoning for Heart, Liver, Kidney, Lungs, and Fertility.</div></div>
+      <div class="step-code">df = pd.<span class="fn">read_csv</span>(<span class="str">'UniTox.csv'</span>)<br/>match = df[df[<span class="str">'Clean_Name'</span>] == name.<span class="fn">lower</span>()]<br/><span class="cm"># Binary Rating + Reasoning per organ</span></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">04</div>
+      <div class="step-info"><div class="step-title">Molecular Fingerprinting (RDKit)</div><div class="step-desc">RDKit parses the SMILES string into a molecule object, then generates a 2048-bit Morgan fingerprint (radius=2) — a dense binary vector encoding each atom's chemical neighborhood.</div></div>
+      <div class="step-code"><span class="kw">from</span> rdkit.Chem <span class="kw">import</span> rdFingerprintGenerator<br/>mfpgen = rdFingerprintGenerator.<span class="fn">GetMorganGenerator</span>(<br/>&nbsp;&nbsp;radius=<span class="num">2</span>, fpSize=<span class="num">2048</span>)<br/>fp = mfpgen.<span class="fn">GetFingerprintAsNumPy</span>(mol)</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">05</div>
+      <div class="step-info"><div class="step-title">Random Forest Prediction (Tox21)</div><div class="step-desc">The fingerprint is passed to the trained Random Forest model. It returns probability scores for 12 assay targets — nuclear receptors (NR) and stress response pathways (SR).</div></div>
+      <div class="step-code">model = joblib.<span class="fn">load</span>(<span class="str">'tox21_model.joblib'</span>)<br/>probs = model.<span class="fn">predict_proba</span>(fp)<br/><span class="cm"># Returns list of [p_safe, p_toxic] per assay</span></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">06</div>
+      <div class="step-info"><div class="step-title">Unified JSON Response (Flask)</div><div class="step-desc">Flask compiles both layers into a single JSON response — clinical organ ratings with reasoning, AI risk percentages per assay, and an overall risk level — sent to the frontend.</div></div>
+      <div class="step-code"><span class="fn">return</span> jsonify({<br/>&nbsp;&nbsp;<span class="str">"clinical"</span>: {<span class="str">"found"</span>: <span class="kw">true</span>, <span class="str">"organs"</span>: [...]},<br/>&nbsp;&nbsp;<span class="str">"ai_risks"</span>: [{<span class="str">"effect"</span>:..., <span class="str">"risk_pct"</span>:...}],<br/>&nbsp;&nbsp;<span class="str">"overall_risk"</span>: <span class="str">"moderate"</span><br/>})</div>
+    </div>
+  </div>
+  <footer style="background:var(--bg2);border-top:1px solid var(--border);padding:30px 80px;display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-family:var(--font-mono);font-size:12px;color:var(--text3);">© 2025 DeepTox · Research Prototype</span>
+    <button class="btn-primary" onclick="showPage('analyze')" style="padding:10px 24px;font-size:12px;">Try It Now →</button>
+  </footer>
+</div>
+
+<!-- ═══════════ ANALYZE ═══════════ -->
+<div id="page-analyze" class="page">
+  <div class="analyze-wrap">
+    <div class="analyze-header">
+      <span class="section-tag" style="display:block;text-align:center;">Toxicity Engine</span>
+      <h1 class="section-title" style="text-align:center;">Analyze a Compound</h1>
+      <p class="section-desc" style="margin:0 auto;text-align:center;">Enter a drug name or SMILES code to run the full hybrid analysis.</p>
+    </div>
+
+    <div class="search-card">
+      <label class="search-label">Compound Input</label>
+      <div class="search-row">
+        <input class="search-input" id="compoundInput" placeholder="e.g. Aspirin · Ibuprofen · CC(=O)Oc1ccccc1C(=O)O" type="text" onkeydown="if(event.key==='Enter') runAnalysis()"/>
+        <button class="search-btn" id="analyzeBtn" onclick="runAnalysis()">Analyze</button>
+      </div>
+      <div class="type-toggle">
+        <button class="toggle-btn active" id="btn-name"   onclick="setType('name')">Drug Name</button>
+        <button class="toggle-btn"        id="btn-smiles" onclick="setType('smiles')">SMILES Code</button>
+      </div>
+      <div class="search-hints">
+        <span class="hint-chip" onclick="fillAndAnalyze('Aspirin')">Aspirin</span>
+        <span class="hint-chip" onclick="fillAndAnalyze('Ibuprofen')">Ibuprofen</span>
+        <span class="hint-chip" onclick="fillAndAnalyze('Metformin')">Metformin</span>
+        <span class="hint-chip" onclick="fillAndAnalyze('Acetaminophen')">Acetaminophen</span>
+        <span class="hint-chip" onclick="fillAndAnalyze('Warfarin')">Warfarin</span>
+        <span class="hint-chip" onclick="fillAndAnalyze('Cisplatin')">Cisplatin</span>
+      </div>
+    </div>
+
+    <!-- Search History -->
+    <div class="history-box" id="historyBox">
+      <div class="history-head">
+        <h4>🕓 Recent Searches</h4>
+        <button class="history-clear" onclick="clearHistory()">Clear All</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" id="loadingState">
+      <div class="spinner"></div>
+      <div style="font-family:var(--font-mono);font-size:14px;color:var(--text2);" id="loadingMsg">Running hybrid analysis...</div>
+      <div class="loading-step" id="loadingStep">Querying UniTox + Tox21 ML model</div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-card" id="errorCard">
+      <div class="error-title">⚠ Analysis Failed</div>
+      <div class="error-msg" id="errorMsg">—</div>
+    </div>
+
+    <!-- Results -->
+    <div class="result-section" id="resultSection">
+      <div class="result-header">
+        <div>
+          <div class="result-name" id="resultName">—</div>
+          <div class="result-formula" id="resultFormula">SMILES: —</div>
+        </div>
+        <div class="risk-badge-lg" id="overallBadge">—</div>
+      </div>
+
+      <!-- Molecule Visualizer -->
+      <div class="mol-card" id="molCard">
+        <div class="result-card-head">
+          <span class="icon">⚛️</span><h3>Molecular Structure</h3>
+          <span class="source-tag ai" style="margin-left:auto;">RDKit.js · 2D Render</span>
+        </div>
+        <div class="mol-card-body">
+          <div class="mol-canvas-wrap loading" id="molCanvasWrap"></div>
+          <div class="mol-info">
+            <div class="mol-info-row"><span class="mol-info-key">Formula</span><span class="mol-info-val" id="molFormula">—</span></div>
+            <div class="mol-info-row"><span class="mol-info-key">Mol. Weight</span><span class="mol-info-val" id="molWeight">—</span></div>
+            <div class="mol-info-row"><span class="mol-info-key">Heavy Atoms</span><span class="mol-info-val" id="molAtoms">—</span></div>
+            <div class="mol-info-row"><span class="mol-info-key">Ring Count</span><span class="mol-info-val" id="molRings">—</span></div>
+            <div class="mol-info-row"><span class="mol-info-key">H-Bond Donors</span><span class="mol-info-val" id="molHBD">—</span></div>
+            <div class="mol-info-row"><span class="mol-info-key">H-Bond Acceptors</span><span class="mol-info-val" id="molHBA">—</span></div>
+            <div class="mol-smiles-box">
+              <span class="mol-smiles-text" id="molSmilesDisplay">—</span>
+              <button class="copy-btn" id="copyBtn" onclick="copySmiles()">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <!-- Clinical -->
+        <div class="result-card">
+          <div class="result-card-head">
+            <span class="icon">🏥</span><h3>Clinical Records</h3>
+            <span class="source-tag clinical">UniTox · FDA</span>
+          </div>
+          <div class="result-card-body" id="clinicalBody"></div>
+        </div>
+        <!-- AI -->
+        <div class="result-card">
+          <div class="result-card-head">
+            <span class="icon">🧠</span><h3>AI Predictions</h3>
+            <span class="source-tag ai">Tox21 · RF Model</span>
+          </div>
+          <div class="result-card-body" id="aiBody"></div>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="result-card-head"><span class="icon">📋</span><h3>Analysis Summary</h3></div>
+        <div class="result-card-body"><p class="ai-note" id="summaryText">—</p></div>
+      </div>
+
+      <!-- Download Report Button -->
+      <button class="download-btn" id="downloadBtn" onclick="downloadReport()">
+        ⬇ Download Full Report as PDF
+      </button>
+    </div>
+
+    <!-- Demo notice (shown only in demo mode) -->
+    <div id="demoNotice" style="margin-top:20px;background:rgba(255,179,0,.05);border:1px solid rgba(255,179,0,.2);border-radius:8px;padding:20px 24px;display:none;">
+      <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);margin-bottom:8px;">⚠ Demo Mode — Flask Not Detected</div>
+      <div style="color:var(--text2);font-size:13px;line-height:1.8;">To get <strong style="color:var(--white);">real predictions</strong> from your model, start your Flask server:<br/>
+      <code style="font-family:var(--font-mono);font-size:12px;color:var(--cyan);background:var(--bg2);padding:4px 10px;border-radius:4px;display:inline-block;margin-top:8px;">cd backend &nbsp;→&nbsp; pip install flask flask-cors &nbsp;→&nbsp; python app.py</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TECHNOLOGY ═══════════ -->
+<div id="page-tech" class="page">
+  <div class="tech-hero"><span class="section-tag">Tech Stack</span><h1 class="section-title">Built With Precision</h1><p class="section-desc">Every tool chosen for a specific role. No redundancy. No bloat.</p></div>
+  <div class="tech-grid">
+    <div class="tech-card"><div class="tech-card-top"><div class="tech-logo sklearn">sk</div><div><div class="tech-card-name">scikit-learn</div><div class="tech-card-role">The Brain · ML Engine</div></div></div><div class="tech-card-desc">Powers the Random Forest Classifier trained on the Tox21 dataset. Returns per-assay toxicity probabilities via <code style="font-family:var(--font-mono);font-size:12px;color:var(--amber)">predict_proba()</code>. Model serialized with joblib for fast loading.</div><div class="tech-details"><span class="tech-pill">RandomForestClassifier</span><span class="tech-pill">predict_proba()</span><span class="tech-pill">joblib</span><span class="tech-pill">MultiOutput</span></div></div>
+    <div class="tech-card"><div class="tech-card-top"><div class="tech-logo rdkit">rd</div><div><div class="tech-card-name">RDKit</div><div class="tech-card-role">The Chemist · Fingerprinting</div></div></div><div class="tech-card-desc">Parses SMILES strings into molecule objects, validates structural validity, and generates 2048-bit Morgan fingerprints with radius=2 — the numerical vector the ML model reads.</div><div class="tech-details"><span class="tech-pill">SMILES parsing</span><span class="tech-pill">Morgan FP</span><span class="tech-pill">radius=2, bits=2048</span><span class="tech-pill">rdFingerprintGenerator</span></div></div>
+    <div class="tech-card"><div class="tech-card-top"><div class="tech-logo pandas">pd</div><div><div class="tech-card-name">Pandas</div><div class="tech-card-role">Database Manager</div></div></div><div class="tech-card-desc">Manages the UniTox clinical dataset. Performs fast case-insensitive string matching on drug names and extracts organ-specific Binary Ratings and clinical Reasoning columns.</div><div class="tech-details"><span class="tech-pill">DataFrame</span><span class="tech-pill">CSV I/O</span><span class="tech-pill">str.lower() match</span><span class="tech-pill">UniTox.csv</span></div></div>
+    <div class="tech-card"><div class="tech-card-top"><div class="tech-logo pubchem">pc</div><div><div class="tech-card-name">PubChemPy</div><div class="tech-card-role">SMILES Resolver</div></div></div><div class="tech-card-desc">Calls the PubChem REST API to translate common drug names into canonical SMILES codes automatically — so users never need to know chemical notation to use the system.</div><div class="tech-details"><span class="tech-pill">PubChem API</span><span class="tech-pill">get_compounds()</span><span class="tech-pill">isomeric_smiles</span></div></div>
+  </div>
+  <div class="datasets-section">
+    <span class="section-tag">Datasets</span><h2 class="section-title">Two Respected Data Sources</h2><p class="section-desc">Chosen for scientific authority, coverage, and rigor.</p>
+    <div class="ds-grid">
+      <div class="ds-card"><div class="ds-card-head"><div class="ds-name">UniTox</div><div class="ds-meta">CLINICAL · IN-VIVO · FDA DRUG LABELS</div></div><div class="ds-card-body"><div class="ds-stat"><span class="ds-stat-key">Data Type</span><span class="ds-stat-val">Human · Real-world</span></div><div class="ds-stat"><span class="ds-stat-key">Source</span><span class="ds-stat-val">FDA Drug Labels</span></div><div class="ds-stat"><span class="ds-stat-key">Organs Covered</span><span class="ds-stat-val">Heart, Liver, Kidney, Lungs, Fertility</span></div><div class="ds-stat"><span class="ds-stat-key">Annotations</span><span class="ds-stat-val">Binary Rating + Doctor Reasoning</span></div></div><div class="ds-card-foot"><div class="ds-desc">Real FDA label data with physician-documented reasoning for organ toxicities. This is ground-truth in-vivo data — what actually happened to human patients.</div></div></div>
+      <div class="ds-card"><div class="ds-card-head"><div class="ds-name">Tox21</div><div class="ds-meta">ML TRAINING · IN-VITRO · NIH / EPA</div></div><div class="ds-card-body"><div class="ds-stat"><span class="ds-stat-key">Data Type</span><span class="ds-stat-val">Experimental · Lab</span></div><div class="ds-stat"><span class="ds-stat-key">Source</span><span class="ds-stat-val">NIH / EPA / NCATS</span></div><div class="ds-stat"><span class="ds-stat-key">Compounds</span><span class="ds-stat-val">12,707</span></div><div class="ds-stat"><span class="ds-stat-key">Assay Targets</span><span class="ds-stat-val">12 (NR + SR pathways)</span></div></div><div class="ds-card-foot"><div class="ds-desc">NIH's Tox21 initiative dataset. Tests chemicals against nuclear receptors and stress-response pathways in cell cultures. The gold standard for ML-based toxicity prediction.</div></div></div>
+    </div>
+  </div>
+  <footer style="background:var(--bg2);border-top:1px solid var(--border);padding:30px 80px;display:flex;justify-content:space-between;align-items:center;"><span style="font-family:var(--font-mono);font-size:12px;color:var(--text3);">© 2025 DeepTox · Research Prototype</span><button class="btn-primary" onclick="showPage('analyze')" style="padding:10px 24px;font-size:12px;">Try It Now →</button></footer>
+</div>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<div id="page-about" class="page">
+  <div class="about-hero">
+    <div>
+      <span class="section-tag">The Project</span>
+      <h1 class="section-title">What is DeepTox?</h1>
+      <p style="color:var(--text2);font-size:16px;line-height:1.9;margin-bottom:24px;">DeepTox is a research-grade hybrid toxicity prediction system that addresses a fundamental limitation: neither clinical databases nor AI models alone can give you the full picture.</p>
+      <p style="color:var(--text2);font-size:16px;line-height:1.9;margin-bottom:24px;">Clinical databases know what's already dangerous — but they're blind to novel compounds. AI models can predict new risks — but lack the authority of verified human data. DeepTox runs both simultaneously and presents their findings side by side.</p>
+      <p style="color:var(--text2);font-size:16px;line-height:1.9;">The system is built entirely in Python, with scikit-learn, RDKit, Pandas, PubChemPy, and Flask forming the core stack. The frontend is a custom dark-themed single-page application with a glassmorphic medical dashboard aesthetic.</p>
+    </div>
+    <div class="about-visual">
+      <div class="about-logo-big">DT</div>
+      <div class="about-tagline">Hybrid AI Toxicity System</div>
+      <div class="about-version">v1.0 · Research Build</div>
+      <div style="margin-top:28px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border);padding-bottom:10px;"><span>ML Framework</span><span style="color:var(--cyan);font-family:var(--font-mono);">scikit-learn</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border);padding-bottom:10px;"><span>Chem Library</span><span style="color:var(--cyan);font-family:var(--font-mono);">RDKit</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border);padding-bottom:10px;"><span>Backend</span><span style="color:var(--cyan);font-family:var(--font-mono);">Flask + CORS</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text2);"><span>Datasets</span><span style="color:var(--cyan);font-family:var(--font-mono);">UniTox · Tox21</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="mission-section">
+    <span class="section-tag">Design Philosophy</span><h2 class="section-title">Why It Was Built This Way</h2>
+    <div class="mission-grid">
+      <div class="mission-card"><div class="mission-icon">🔗</div><div class="mission-title">Bridge the Gap</div><div class="mission-text">Most tools rely on a single data source. DeepTox deliberately combines verified human outcomes with predictive AI to cover what each method misses independently.</div></div>
+      <div class="mission-card"><div class="mission-icon">🎯</div><div class="mission-title">Honest Uncertainty</div><div class="mission-text">The system clearly labels "verified by doctors" vs "predicted by AI" — because the confidence level and nature of evidence from each source is fundamentally different.</div></div>
+      <div class="mission-card"><div class="mission-icon">⚗️</div><div class="mission-title">Novel Compound Ready</div><div class="mission-text">For chemicals with no clinical history, the AI layer provides a meaningful first-pass risk estimate based on structural similarity to thousands of tested compounds.</div></div>
+    </div>
+  </div>
+  <div class="faq-section">
+    <span class="section-tag">FAQ</span><h2 class="section-title">Common Questions</h2>
+    <div class="faq-list">
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can DeepTox be used for real medical decisions? <span class="faq-chevron">▾</span></div><div class="faq-a">No. DeepTox is a research prototype. It is not a validated clinical tool and must never be used to make medical decisions for any individual. Always consult qualified medical professionals.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What does "not found in UniTox" mean? <span class="faq-chevron">▾</span></div><div class="faq-a">It means the drug is not present in the UniTox dataset being used — not that it is safe. In this case, DeepTox relies entirely on the Layer 2 AI prediction from the Tox21 model.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What are the 12 Tox21 assay targets? <span class="faq-chevron">▾</span></div><div class="faq-a">The 12 targets cover nuclear receptors (NR-AR, NR-AhR, NR-Aromatase, NR-ER, NR-ER-LBD, NR-PPAR-gamma) and stress response pathways (SR-ARE, SR-ATAD5, SR-HSE, SR-MMP, SR-p53, SR-Mitochondrial). Each represents a biological pathway that toxic chemicals can disrupt.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Why does the frontend show demo data sometimes? <span class="faq-chevron">▾</span></div><div class="faq-a">If the Flask backend server isn't running at http://127.0.0.1:5000, the frontend falls back to demo data to remain usable for presentation purposes. Start the backend with <code style="font-family:var(--font-mono);font-size:12px;">python app.py</code> for live predictions.</div></div>
+    </div>
+  </div>
+  <footer style="background:var(--bg);border-top:1px solid var(--border);padding:30px 80px;display:flex;justify-content:space-between;align-items:center;"><span style="font-family:var(--font-mono);font-size:12px;color:var(--text3);">© 2025 DeepTox · Research Prototype · Not for clinical use</span><button class="btn-primary" onclick="showPage('analyze')" style="padding:10px 24px;font-size:12px;">Try It Now →</button></footer>
+</div>
+
+<!-- ═══════════ ACKNOWLEDGEMENTS ═══════════ -->
+<div id="page-ack" class="page">
+  <div class="ack-hero">
+    <span class="section-tag">Credits & Sources</span>
+    <h1 class="section-title">Acknowledgements</h1>
+    <p class="section-desc">DeepTox would not exist without the open scientific datasets, open-source libraries, and research communities listed here. We are grateful for their work.</p>
+  </div>
+
+  <div class="ack-grid">
+    <div class="ack-card">
+      <div class="ack-card-icon">🧬</div>
+      <div class="ack-card-title">Tox21 Initiative</div>
+      <div class="ack-card-sub">NIH · EPA · NCATS · FDA</div>
+      <div class="ack-card-desc">The Tox21 program, a collaboration between the National Institutes of Health, EPA, and FDA, generated the in-vitro toxicology dataset used to train the core AI model in this project. Their work in high-throughput screening has advanced predictive toxicology significantly.</div>
+    </div>
+    <div class="ack-card">
+      <div class="ack-card-icon">🏥</div>
+      <div class="ack-card-title">UniTox Dataset</div>
+      <div class="ack-card-sub">FDA Drug Label Annotations</div>
+      <div class="ack-card-desc">The UniTox clinical database provides physician-documented organ toxicity ratings and reasoning derived from FDA drug labels. This real-world, in-vivo dataset forms the authoritative clinical backbone of DeepTox's Layer 1 analysis.</div>
+    </div>
+    <div class="ack-card">
+      <div class="ack-card-icon">🔬</div>
+      <div class="ack-card-title">PubChem</div>
+      <div class="ack-card-sub">NIH National Library of Medicine</div>
+      <div class="ack-card-desc">PubChem is the world's largest collection of freely accessible chemical information. DeepTox uses the PubChem REST API (via PubChemPy) to resolve common drug names into canonical SMILES structures at runtime.</div>
+    </div>
+    <div class="ack-card">
+      <div class="ack-card-icon">⚛️</div>
+      <div class="ack-card-title">RDKit</div>
+      <div class="ack-card-sub">Open-Source Cheminformatics</div>
+      <div class="ack-card-desc">RDKit is the leading open-source cheminformatics library. It powers the molecular fingerprint generation pipeline in DeepTox — converting SMILES strings into the mathematical vectors the machine learning model understands.</div>
+    </div>
+    <div class="ack-card">
+      <div class="ack-card-icon">🤖</div>
+      <div class="ack-card-title">scikit-learn</div>
+      <div class="ack-card-sub">Machine Learning in Python</div>
+      <div class="ack-card-desc">The scikit-learn library provides the Random Forest Classifier at the heart of DeepTox's AI prediction layer. Its consistent, well-documented API made training, serializing, and deploying the multi-output Tox21 model straightforward.</div>
+    </div>
+    <div class="ack-card">
+      <div class="ack-card-icon">🌐</div>
+      <div class="ack-card-title">Flask</div>
+      <div class="ack-card-sub">Python Web Framework</div>
+      <div class="ack-card-desc">Flask provides the lightweight REST API layer that connects the Python ML pipeline to this web frontend. Its minimalist design makes it ideal for research prototypes that need a clean HTTP interface without unnecessary overhead.</div>
+    </div>
+  </div>
+
+  <div class="ack-divider"></div>
+
+  <div class="ack-libs">
+    <span class="section-tag">Python Libraries Used</span>
+    <h2 class="section-title" style="font-size:28px;">Full Dependency List</h2>
+    <div class="libs-grid">
+      <div class="lib-badge"><div class="lib-name">pandas</div><div class="lib-ver">≥ 1.5</div><div class="lib-role">Data management</div></div>
+      <div class="lib-badge"><div class="lib-name">numpy</div><div class="lib-ver">≥ 1.23</div><div class="lib-role">Numerical arrays</div></div>
+      <div class="lib-badge"><div class="lib-name">scikit-learn</div><div class="lib-ver">≥ 1.2</div><div class="lib-role">ML model</div></div>
+      <div class="lib-badge"><div class="lib-name">rdkit</div><div class="lib-ver">≥ 2023</div><div class="lib-role">Cheminformatics</div></div>
+      <div class="lib-badge"><div class="lib-name">pubchempy</div><div class="lib-ver">≥ 1.0</div><div class="lib-role">SMILES resolver</div></div>
+      <div class="lib-badge"><div class="lib-name">joblib</div><div class="lib-ver">≥ 1.2</div><div class="lib-role">Model I/O</div></div>
+      <div class="lib-badge"><div class="lib-name">flask</div><div class="lib-ver">≥ 3.0</div><div class="lib-role">REST API</div></div>
+      <div class="lib-badge"><div class="lib-name">flask-cors</div><div class="lib-ver">≥ 4.0</div><div class="lib-role">Cross-origin</div></div>
+    </div>
+    <div style="margin-top:24px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px 24px;font-family:var(--font-mono);font-size:13px;color:var(--text2);">
+      Install all dependencies:<br/>
+      <span style="color:var(--green);">pip install</span> <span style="color:var(--amber);">flask flask-cors pandas numpy scikit-learn joblib pubchempy rdkit-pypi</span>
+    </div>
+  </div>
+
+  <div class="ack-disclaimer">
+    <div class="ack-disclaimer-title">⚠ Research Prototype Disclaimer</div>
+    <div class="ack-disclaimer-text">DeepTox is an academic research prototype developed for educational and exploratory purposes only. The predictions generated by this system — whether from the clinical database layer or the AI prediction layer — are <strong style="color:var(--white);">not validated for clinical use</strong> and must not be used to make any medical, pharmaceutical, or safety decisions for any individual or organization. The AI model's predictions are probabilistic estimates based on in-vitro laboratory data and may not reflect in-vivo human responses. Always consult qualified medical and toxicology professionals for any real-world assessment.</div>
+  </div>
+
+  <footer style="background:var(--bg2);border-top:1px solid var(--border);padding:30px 80px;display:flex;justify-content:space-between;align-items:center;"><span style="font-family:var(--font-mono);font-size:12px;color:var(--text3);">© 2025 DeepTox · Research Prototype · Not for clinical use</span><button class="btn-primary" onclick="showPage('analyze')" style="padding:10px 24px;font-size:12px;">Try It Now →</button></footer>
+</div>
+
+<!-- ═══════════ SCRIPT ═══════════ -->
+<script src="script.js"></script>
+</body>
+</html>
